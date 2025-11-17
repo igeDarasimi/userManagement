@@ -1,8 +1,7 @@
 package com.example.userManagement.config;
 
-
-
 import com.example.userManagement.service.JwtService;
+import com.example.userManagement.service.UserDetailsServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -10,7 +9,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-import com.example.userManagement.service.UserDetailsServiceImpl;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -32,8 +30,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // Skip JWT validation for public endpoints
-        if (path.startsWith("/auth/")) {
+        // Skip public endpoints
+        if (path.startsWith("/auth/") || path.equals("/users") || path.startsWith("/h2-console/")) {
             filterChain.doFilter(request, response);
             return;
         }

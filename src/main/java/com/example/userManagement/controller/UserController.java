@@ -1,6 +1,6 @@
 package com.example.userManagement.controller;
 
-
+import com.example.userManagement.model.AppUserRole;
 import com.example.userManagement.model.User;
 import com.example.userManagement.repository.UserRepository;
 import jakarta.validation.Valid;
@@ -20,22 +20,16 @@ public class UserController {
     private final UserRepository repository;
     private final BCryptPasswordEncoder passwordEncoder;
 
-    @PostMapping()
+    @PostMapping
     public ResponseEntity<User> createUser(@Valid @RequestBody User user){
+        // Assign default role if none provided
+        if (user.getAppUserRole() == null) {
+            user.setAppUserRole(AppUserRole.USER);
+        }
+
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         User savedUser = repository.save(user);
         return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody User updatedUser){
-        return repository.findById(id)
-                .map(user -> {
-                    user.setUsername(updatedUser.getUsername());
-                    User savedUser = repository.save(user);
-                    return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
-                })
-                .orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping
@@ -48,15 +42,5 @@ public class UserController {
         return repository.findById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUserById(@PathVariable Long id){
-        if (repository.existsById(id)){
-            repository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        }else {
-            return ResponseEntity.notFound().build();
-        }
     }
 }

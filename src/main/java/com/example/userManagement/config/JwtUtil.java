@@ -4,6 +4,7 @@ package com.example.userManagement.config;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +13,9 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    private static final String SECRET_KEY = "mysecretkey123";
+    @Value("${jwt.secret}")
+    private String SECRET_KEY;
+
 
     public String generateToken(@NotBlank(message = "username cannot be blank") String username) {
         return Jwts.builder()
